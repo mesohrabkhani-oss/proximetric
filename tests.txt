@@ -1,0 +1,9 @@
+test_empty (test_model.TestModel.test_empty) ... ok
+test_geometry (test_model.TestModel.test_geometry) ... ok
+test_invalid (test_model.TestModel.test_invalid) ... ok
+test_reproducible (test_model.TestModel.test_reproducible) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.806s
+
+OK
