@@ -11,7 +11,9 @@ NAMES = ('Intimate', 'Personal', 'Social', 'Public')
 LIMITS = (6, 12, 12, 12)
 SEPARATION = .40
 EDGE = .25
-MAX_ASPECT = 2.5
+DEFAULT_ASPECT = 2.5
+MIN_ASPECT = 1.0
+MAX_ASPECT = 5.0
 EPS = 1e-8
 
 def validate(counts):
@@ -25,15 +27,25 @@ def validate(counts):
         raise ValueError('This prototype supports up to 12 people in each outer zone.')
     return tuple(counts)
 
-def rect(points):
+def validate_aspect(aspect):
+    if type(aspect) not in (int, float) or not MIN_ASPECT <= aspect <= MAX_ASPECT:
+        raise ValueError('Length-to-width ratio must be a number from 1 to 5.')
+    return float(aspect)
+
+def raw_rect(points):
     xs = [p[0] for p in points]; ys = [p[1] for p in points]
-    x0,y0,x1,y1=min(xs)-EDGE,min(ys)-EDGE,max(xs)+EDGE,max(ys)+EDGE
+    return min(xs)-EDGE,min(ys)-EDGE,max(xs)+EDGE,max(ys)+EDGE
+
+def rect(points, aspect):
+    x0,y0,x1,y1=raw_rect(points)
     w,h=x1-x0,y1-y0
-    if w>MAX_ASPECT*h:
-        pad=(w/MAX_ASPECT-h)/2; y0-=pad;y1+=pad
-    elif h>MAX_ASPECT*w:
-        pad=(h/MAX_ASPECT-w)/2; x0-=pad;x1+=pad
-    return (x0,y0,x1,y1)
+    # Expand only; longer side / shorter side must equal the requested ratio.
+    if w >= h:
+        W=max(w,aspect*h); H=W/aspect
+    else:
+        H=max(h,aspect*w); W=H/aspect
+    cx,cy=(x0+x1)/2,(y0+y1)/2
+    return cx-W/2,cy-H/2,cx+W/2,cy+H/2
 
 def area(b):
     return (b[2]-b[0])*(b[3]-b[1])
@@ -67,13 +79,13 @@ def hull(points):
         hi.append(q)
     return lo[:-1]+hi[:-1]
 
-def orient(points):
+def orient(points, aspect):
     # Test hull-edge orientations and padded rectangular envelopes.
     h=hull(points)
-    angles=[0.]
+    angles=[math.pi*i/36 for i in range(18)]
     if len(h)>1:
         angles += [-math.atan2(v[1]-u[1],v[0]-u[0]) for u,v in zip(h,h[1:]+h[:1])]
-    return min((rotated(points,a) for a in angles),key=lambda p:area(rect(p)))
+    return min((rotated(points,a) for a in angles),key=lambda p:area(rect(p, aspect)))
 
 def pool(z,phase):
     radii=((.401,.42,.44),(.46,.60,.75,.90,1.05,1.19),
@@ -87,20 +99,20 @@ def pool(z,phase):
             out.append((r*math.cos(a),r*math.sin(a),z))
     return out
 
-def greedy(counts, rng, variant):
+def greedy(counts, rng, variant, aspect):
     points=[(0.,0.,-1)]
     for z,n in enumerate(counts):
         if not n:continue
         candidates=pool(z,rng.uniform(0,math.tau))
         rng.shuffle(candidates)
         for _ in range(n):
-            x0,y0,x1,y1=rect(points)
+            x0,y0,x1,y1=raw_rect(points)
             def score(p):
                 x,y,_=p
                 w=max(x1,x+EDGE)-min(x0,x-EDGE)
                 h=max(y1,y+EDGE)-min(y0,y-EDGE)
                 # Different search biases yield a variety of compact rectangles.
-                return max(w,h/MAX_ASPECT)*max(h,w/MAX_ASPECT)+variant*(w+h)**2 + .002*(x*x+y*y)
+                return max(max(w,h),aspect*min(w,h))**2/aspect + variant*(w+h)**2 + .002*(x*x+y*y)
             best=None; bestscore=math.inf
             for p in candidates:
                 s=score(p)
@@ -108,7 +120,7 @@ def greedy(counts, rng, variant):
                     best,bestscore=p,s
             if best is None:return None
             points.append(best)
-    return orient(points)
+    return orient(points, aspect)
 
 def check(points, counts):
     assert len(points)==1+sum(counts)
@@ -123,32 +135,39 @@ def check(points, counts):
     for p,q in combinations(points,2):
         assert math.hypot(p[0]-q[0],p[1]-q[1])>=SEPARATION-EPS
 
-def solve(counts):
+def solve(counts, aspect=DEFAULT_ASPECT):
     counts=validate(counts)
+    aspect=validate_aspect(aspect)
     rng=random.Random(2406)
-    base=orient(ring_baseline(counts)); check(base,counts)
+    base=orient(ring_baseline(counts), aspect); check(base,counts)
     best=base; evaluated=1
     if sum(counts):
         for i in range(12):
-            p=orient(ring_baseline(counts,[rng.uniform(0,math.tau) for _ in range(4)]))
+            p=orient(ring_baseline(counts,[rng.uniform(0,math.tau) for _ in range(4)]), aspect)
             check(p,counts);evaluated+=1
-            if area(rect(p))<area(rect(best)):best=p
+            if area(rect(p, aspect))<area(rect(best, aspect)):best=p
         for i in range(10):
-            p=greedy(counts,rng,(0.,.025,.10)[i%3])
+            p=greedy(counts,rng,(0.,.025,.10)[i%3],aspect)
             if p is None:continue
             check(p,counts);evaluated+=1
-            if area(rect(p))<area(rect(best)):best=p
+            if area(rect(p, aspect))<area(rect(best, aspect)):best=p
     check(best,counts)
-    b=rect(best);w=b[2]-b[0];h=b[3]-b[1];n=len(best)
+    b=rect(best, aspect);w=b[2]-b[0];h=b[3]-b[1];n=len(best)
     return {'counts':list(counts),'occupancy':n,'area':w*h,'width':w,'length':h,
-            'area_per_person':w*h/n,'baseline_area':area(rect(base)),
+            'area_per_person':w*h/n,'baseline_area':area(rect(base, aspect)),
             'candidates':evaluated,'bounds':list(b),
             'points':[{'x':x,'y':y,'zone':z} for x,y,z in best],
-            'separation':SEPARATION,'edge':EDGE,'max_aspect':MAX_ASPECT,'algorithm':'deterministic ring + greedy search'}
+            'separation':SEPARATION,'edge':EDGE,'target_aspect':aspect,'actual_aspect':max(w,h)/min(w,h),'algorithm':'deterministic ring + greedy search'}
 
 def solve_json(counts_json):
-    return json.dumps(solve(json.loads(counts_json)),allow_nan=False)
+    data=json.loads(counts_json)
+    return json.dumps(solve(data['counts'],data['aspect']) if isinstance(data,dict) else solve(data),allow_nan=False)
 
 if __name__=='__main__':
     import sys
-    print(json.dumps(solve([int(x) for x in sys.argv[1:]] if len(sys.argv)>1 else [2,4,6,3]),indent=2))
+    import argparse
+    parser=argparse.ArgumentParser()
+    parser.add_argument('counts',nargs='*',type=int)
+    parser.add_argument('--aspect',type=float,default=DEFAULT_ASPECT)
+    args=parser.parse_args()
+    print(json.dumps(solve(args.counts or [2,4,6,3],args.aspect),indent=2))
