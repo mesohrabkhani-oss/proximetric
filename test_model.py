@@ -1,50 +1,38 @@
-import unittest, math, random
-from itertools import combinations
-from model import solve, validate, ZONES, SEPARATION, EDGE, DEFAULT_ASPECT
+import unittest, math, json
+from model import solve, solve_json
+
+def matrix(n,f):return [[None if i==j else f(min(i,j),max(i,j)) for j in range(n)] for i in range(n)]
 
 class TestModel(unittest.TestCase):
-    def test_invalid(self):
-        for x in [[-1,0,0,0],[7,0,0,0],[0,13,0,0],[1.5,0,0,0],[True,0,0,0],[1,2]]:
-            with self.assertRaises(ValueError):solve(x)
-    def test_empty(self):
-        r=solve([0,0,0,0],1);self.assertEqual(r['occupancy'],1);self.assertAlmostEqual(r['area'],.25)
-    def test_reproducible(self):
-        self.assertEqual(solve([2,4,6,3]),solve([2,4,6,3]))
-    def test_geometry(self):
-        rng=random.Random(32)
-        cases=[[6,12,12,12],[6,0,0,0],[0,12,0,0],[0,0,12,0],[0,0,0,12],[1,1,1,1],[2,4,6,3],[0,0,0,1],[0,1,0,0]]
-        cases += [[rng.randrange(7),*(rng.randrange(13) for _ in range(3))] for _ in range(12)]
-        for c in cases:
-            with self.subTest(c=c):
-                r=solve(c); p=r['points'];x0,y0,x1,y1=r['bounds']
-                self.assertEqual(len(p),sum(c)+1)
-                self.assertEqual([sum(t['zone']==z for t in p) for z in range(4)],c)
-                self.assertEqual(sum(t['zone']==-1 for t in p),1)
-                for t in p:
-                    x,y=t['x'],t['y']; z=t['zone']
-                    self.assertTrue(x0+EDGE-1e-8<=x<=x1-EDGE+1e-8 and y0+EDGE-1e-8<=y<=y1-EDGE+1e-8)
-                    if z>=0:
-                        lo,hi=ZONES[z]; self.assertTrue(lo<=math.hypot(x,y)<hi)
-                    else:self.assertAlmostEqual(math.hypot(x,y),0)
-                for a,b in combinations(p,2):self.assertGreaterEqual(math.hypot(a['x']-b['x'],a['y']-b['y']),SEPARATION-1e-8)
-                self.assertAlmostEqual(r['area'],(x1-x0)*(y1-y0));self.assertAlmostEqual(max(r['width']/r['length'],r['length']/r['width']),DEFAULT_ASPECT)
-                self.assertLessEqual(r['area'],r['baseline_area']+1e-8)
-                self.assertAlmostEqual(r['area_per_person'],r['area']/len(p))
-    def test_custom_aspects(self):
-        for c in [[0,0,0,0],[2,4,6,3],[3,2,10,1],[6,12,12,12]]:
-            for ratio in [1,1.33,1.5,2,2.5,3,5]:
-                with self.subTest(c=c,ratio=ratio):
-                    r=solve(c,ratio);p=r['points']; x0,y0,x1,y1=r['bounds']
-                    self.assertAlmostEqual(max(r['width'],r['length'])/min(r['width'],r['length']),ratio)
-                    self.assertAlmostEqual(r['area'],r['width']*r['length'])
-                    self.assertLessEqual(r['area'],r['baseline_area']+1e-8)
-                    self.assertEqual([sum(t['zone']==z for t in p) for z in range(4)],c)
-                    for t in p:
-                        self.assertTrue(x0+EDGE-1e-8<=t['x']<=x1-EDGE+1e-8 and y0+EDGE-1e-8<=t['y']<=y1-EDGE+1e-8)
-                        if t['zone']>=0:
-                            lo,hi=ZONES[t['zone']];self.assertTrue(lo<=math.hypot(t['x'],t['y'])<hi)
-                    for a,b in combinations(p,2):self.assertGreaterEqual(math.hypot(a['x']-b['x'],a['y']-b['y']),SEPARATION-1e-8)
-    def test_invalid_aspects(self):
-        for v in [0,.5,5.1,True,'2',None,float('nan'),float('inf')]:
-            with self.assertRaises(ValueError):solve([0,0,0,0],v)
-if __name__=='__main__': unittest.main(verbosity=2)
+    def check_geometry(self,r,m,a):
+        self.assertEqual(r['status'],'ok');p=r['points'];n=len(m);self.assertEqual(len(p),n);self.assertEqual(len(r['pairs']),n*(n-1)//2)
+        x0,y0,x1,y1=r['bounds'];self.assertAlmostEqual((x1-x0)/(y1-y0),a);self.assertAlmostEqual(r['area'],(x1-x0)*(y1-y0));self.assertAlmostEqual(r['area_per_person'],r['area']/n)
+        self.assertLessEqual(r['area'],r['baseline_area']+1e-7)
+        for q in p:
+            self.assertGreaterEqual(q['x']-x0,.25-1e-7);self.assertGreaterEqual(x1-q['x'],.25-1e-7);self.assertGreaterEqual(q['y']-y0,.25-1e-7);self.assertGreaterEqual(y1-q['y'],.25-1e-7)
+        lo=[.4,.45,1.2,3.7];hi=[.45,1.2,3.7,math.inf];lookup={(x['i'],x['j']):x for x in r['pairs']}
+        for i in range(n):
+            for j in range(i+1,n):
+                d=math.hypot(p[i]['x']-p[j]['x'],p[i]['y']-p[j]['y']);z=m[i][j]
+                self.assertGreaterEqual(d,lo[z]-1e-7);self.assertLess(d,hi[z]);self.assertAlmostEqual(d,lookup[i+1,j+1]['distance']);self.assertEqual(z,lookup[i+1,j+1]['zone'])
+    def test_two_people_all_zones_ratios(self):
+        for z in range(4):
+            for a in (1,1.5,2,3,5):
+                m=matrix(2,lambda i,j:z);self.check_geometry(solve(m,a),m,a)
+    def test_mixed(self):
+        for n in (4,6,10,16):
+            for a in (1,2,5):
+                m=matrix(n,lambda i,j:1 if i//2==j//2 else 2 if n<=6 else 3);self.check_geometry(solve(m,a),m,a)
+    def test_all_social_and_public(self):
+        for n,z in ((8,2),(12,3),(16,3)):
+            m=matrix(n,lambda i,j:z);self.check_geometry(solve(m,2),m,2)
+    def test_triangle_contradiction(self):
+        m=matrix(3,lambda i,j:0 if j-i==1 else 3);r=solve(m,2);self.assertEqual(r['status'],'infeasible');self.assertNotIn('area',r)
+    def test_search_failure(self):
+        m=matrix(6,lambda i,j:0);r=solve(m,2);self.assertEqual(r['status'],'not_found');self.assertNotIn('area',r)
+    def test_bad_inputs(self):
+        for m,a in [([[None]],2),([[None,1],[2,None]],2),([[None,True],[True,None]],2),([[None,0],[0,None]],6),([[None,0],[0,None]],float('nan')),([[None,5],[5,None]],2)]:
+            with self.assertRaises(ValueError):solve(m,a)
+    def test_reproducibility_and_json(self):
+        m=matrix(6,lambda i,j:1 if i//2==j//2 else 2);r=solve(m,2);self.assertEqual(r,solve(m,2));self.assertEqual(r,json.loads(solve_json(json.dumps({'matrix':m,'aspect':2}))))
+if __name__=='__main__':unittest.main()

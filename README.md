@@ -1,28 +1,22 @@
-# PROXIMETRIC
-Human proximity as a parameter for spatial design — research prototype 02.
+# PROXIMETRIC / 03 — Pairwise spatial design
 
-## Run
-- Open `index.html` in a recent browser with internet access. The self-contained HTML loads Pyodide 0.29.3 from jsDelivr and executes the embedded Python model. No account is needed to run the application. The runtime is a third-party dependency.
-- Offline alternative: install Python 3 on your computer, unzip the package, open a terminal in the extracted directory, run `python server.py` (or `py server.py` on Windows), and open `http://127.0.0.1:8765/?local=1` in a browser. Stop the server with Ctrl+C. No pip packages needed.
-- Command-line model: `python model.py 2 4 6 3 --aspect 1.5`.
-- Tests: `python -m unittest -v`.
-- If you change `model.py` or `index.template`, run `python build.py` to rebuild the standalone HTML.
+Research prototype inspired by Edward T. Hall's proxemics. This version replaces the reference-person model entirely. It accepts 2–16 people, a symmetric pairwise zone matrix and an exact longer-side/shorter-side ratio from 1 to 5. There is no reference person and no additional person is added. Initial six-person preset: three pairs, personal distances within each pair, social distances across pairs. All default assignments are editable, not inferred social preferences.
 
-## Publish
-Create a GitHub repository with an eligible account, upload `index.html` at its root (the other files are optional for source transparency), then Settings → Pages → Deploy from a branch → main → / (root) → Save. Use the published URL displayed by GitHub; verify from a second browser before creating a static QR code. For an existing deployment, overwrite the files in the same repository and branch; its URL and QR code remain unchanged.
-Official guide: https://docs.github.com/en/pages/quickstart
+## Publish (existing GitHub Pages site)
+Upload all eight files from this ZIP to the root of the existing `main` branch, replacing the older files. Commit, then confirm the newest Pages deployment is successful. Refresh the site with Ctrl+F5. The URL and existing QR code remain unchanged. `index.html` contains the Python source and loads Pyodide 0.29.3 from jsDelivr in a browser worker. Internet access is required for the runtime; no backend is needed. The browser/CDN path must be tested on the deployed website; it was not independently executed here.
+
+## Local use
+Python 3.10+; standard library only. Run `python server.py`, open `http://127.0.0.1:8765/?local=1`. Run `python -m unittest -v` for the tests. If you edit the Python or template, run `python build.py` to regenerate `index.html`. `index.html` is the only file needed by the deployed app at runtime (plus the external Pyodide runtime); other files document/reproduce it.
 
 ## Model
-Four integer counts specify people relative to one additional reference at (0,0). Zones in metres: [0,.45), [.45,1.20), [1.20,3.70), [3.70,infinity). The search samples the public ring to 6.20 m; it is not a theoretical upper bound. All pairs are separated by at least .40 m (modelled disks of diameter .40 m), centres are at least .25 m from walls, and the rectangle is expanded to match a user-defined exact longer-side/shorter-side ratio from 1 to 5 (default 2.5). These are chosen computational assumptions, not ergonomic recommendations or findings from Hall. The intimate count is capped at six, because seven points around the reference within radius .45 m cannot maintain the assumed separation. Outer counts are capped at 12 for this prototype. Zero counts are valid (one reference occupant).
+For n people the matrix contains n(n−1)/2 unique pairs. Each pair has one distance interval (metres): intimate [0.40, 0.45), personal [0.45, 1.20), social [1.20, 3.70), public [3.70, infinity). The theoretical intimate range starts at zero; the model intersects it with the assumed non-overlap constraint (0.40 m centre spacing). A 0.25 m centre-to-wall clearance and rectangular envelope are fixed assumptions. They are not building standards or measured comfort values. The algorithm uses a 0.0002 m interior search buffer and a 1e-7 m lower-bound validation tolerance. It checks triangle contradictions, runs seeded multi-start alternating pairwise distance projections, tests rotations, and tries progressively smaller exact-ratio boxes. The returned rectangle has its long side horizontal. Returned coordinates, pair distances, and bounds are available in JSON. A found layout is checked against every pair and the envelope. A search failure is not proof of impossibility; a triangle contradiction is a sufficient certificate of infeasibility. A best-found area is not a global optimum or a legal/usable room area. Furniture, circulation, accessibility, building regulations and behavioural validation are out of scope. All pairs are symmetric by design; real individual preferences may be asymmetric.
 
-The search starts with a feasible circular baseline, tests rotated ring arrangements and greedy placements on sampled polar grids, then checks sampled rotations and hull-edge orientations. It reports the smallest feasible padded rectangle found, not a guaranteed global minimum. The baseline is an illustrative evenly spaced radial arrangement, not a conventional architectural standard. The app does not measure mutual social relationships beyond distances to the reference and a uniform separation constraint. It does not account for furniture, movement, walls with openings, accessibility, building codes, or human comfort. Do not use as a minimum building area or design certification.
+## Interface
+Select a zone colour and click an editable upper-triangle cell, or apply it to all pairs. The lower triangle mirrors the upper triangle. The paired-groups preset is only a quick way to populate the same advanced matrix. A row in the output verification table highlights that pair; links can be hidden. When the inputs change, the previous result is cleared. JSON contains exact unrounded coordinates and dimensions; visual dimension labels are rounded.
 
-## Verification
-See tests.txt for this revision’s Python tests. The updated public deployment and browser runtime must be checked after replacing the files.
+## Tests
+`tests.txt` records seven automated Python test groups, including independently recomputed distances, box margins, ratio, reproducibility, invalid inputs, proven triangle contradiction and unsuccessful search. The browser UI was exercised using a test bridge to the actual CPython model (ratio change, contradiction, recovery, JSON export, mobile viewport); direct browser navigation was blocked in this environment, so the deployed Pyodide worker remains to be verified. No user study or building-code compliance testing has been performed. Code and UI developed with AI assistance; disclose and review as appropriate.
 
 ## References
-Hall, E. T. (1966). The Hidden Dimension. Doubleday.
-Sorokowska et al. (2017). Preferred interpersonal distances: A global comparison. https://doi.org/10.1177/0022022117698039
-Pyodide quickstart: https://pyodide.org/en/0.29.3/usage/quickstart.html
-
-AI assistance was used in the development of this prototype. Review the code and disclose assistance according to the requirements of the receiving institution.
+- Hall, E. T. (1966). *The Hidden Dimension*. Doubleday.
+- Sorokowska et al. (2017). Preferred interpersonal distances: A global comparison. *Journal of Cross-Cultural Psychology*. https://doi.org/10.1177/0022022117698039

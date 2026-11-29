@@ -1,192 +1,185 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PROXIMETRIC — Human proximity as a design parameter</title><style>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PROXIMETRIC — Pairwise spatial design</title><style>
 :root{--ink:#203a37;--muted:#596e69;--paper:#f5f4ee;--line:#d7ddd4;--red:#e9a9b0;--yellow:#f0df9c;--green:#bdd8b6;--blue:#b7d5e9}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 system-ui,Arial,sans-serif}main{max-width:1180px;margin:auto;padding:28px 24px 38px}header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding-bottom:15px}.brand{letter-spacing:.13em;font-size:16px;font-weight:800}.mark{display:inline-block;width:24px;height:24px;border-radius:50%;background:radial-gradient(circle,var(--red) 0 20%,var(--yellow) 21% 40%,var(--green) 41% 65%,var(--blue) 66%);vertical-align:middle;margin-right:8px}.tag,.eyebrow{text-transform:uppercase;font-size:11px;letter-spacing:.12em;font-weight:700;color:var(--muted)}h1{font-size:clamp(29px,4vw,47px);font-weight:650;line-height:1.1;margin:19px 0 8px;letter-spacing:-.045em}h2{font-size:19px;letter-spacing:-.025em;margin:0 0 5px}p{margin:0 0 12px}.intro{max-width:780px;color:var(--muted)}.workspace{display:grid;grid-template-columns:300px 1fr;gap:16px;margin-top:24px}.panel{background:#fff;border:1px solid var(--line);border-radius:12px;padding:20px;min-width:0}.small{font-size:12px;color:var(--muted)}.input-row{display:grid;grid-template-columns:1fr 76px;gap:10px;align-items:center;padding:15px 0;border-bottom:1px solid #eef0eb}.swatch{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:7px}.input-row label{font-weight:650}.input-row input{width:76px;padding:9px 5px;border:1px solid #acb9b2;border-radius:6px;background:#fff;color:var(--ink);font:inherit;text-align:center}.count{display:flex;justify-content:space-between;align-items:center;margin:18px 0}.count strong{font-size:26px}button{font:inherit;font-weight:650;border:1px solid #405b53;border-radius:7px;background:var(--ink);color:white;padding:11px 15px;cursor:pointer}button:disabled{opacity:.48;cursor:wait}button.secondary{background:white;color:var(--ink);border-color:var(--line)}button:focus-visible,input:focus-visible{outline:3px solid #668eab;outline-offset:2px}.full{width:100%}.presets{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}.presets button{font-size:12px;padding:6px 8px}.status{font-size:12px;min-height:38px;margin-top:9px;color:var(--muted)}.status.error{color:#9b2936}.metrics{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:10px;margin:15px 0}.metric{background:#f4f6f1;border-radius:8px;padding:12px}.metric strong{display:block;font-size:clamp(19px,3vw,30px);line-height:1.15;font-variant-numeric:tabular-nums;letter-spacing:-.04em;margin:6px 0}.metric span{font-size:11px;color:var(--muted)}.drawing{border:1px solid var(--line);border-radius:9px;background:#fafaf6;overflow:hidden}.drawing svg{display:block;width:100%;height:auto;max-height:475px}.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:var(--muted);margin-top:10px}.footline{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:14px}.bottom{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}.bottom p{font-size:13px;color:var(--muted)}details{font-size:13px;color:var(--muted)}summary{cursor:pointer;font-weight:700;color:var(--ink)}a{color:#315d65}.assumptions{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 12px}.assumptions span{padding:4px 8px;background:#f0f3ed;border-radius:4px;font-size:11px}footer{margin-top:16px;font-size:11px;color:var(--muted)}@media(max-width:740px){main{padding:17px 12px}.workspace,.bottom{grid-template-columns:1fr}.panel{padding:15px}.tag{font-size:9px}.metrics{gap:5px}.metric{padding:8px}.footline{align-items:flex-start;flex-direction:column}} 
-</style></head><body><main><header><div class="brand"><span class="mark"></span>PROXIMETRIC</div><div class="tag">Research prototype / 02</div></header><h1>How much space does proximity need?</h1><p class="intro">A five-input spatial calculator inspired by Edward T. Hall's proxemics. Translate a reference-centred occupancy scenario into a compact, scaled rectangular envelope.</p><div class="workspace"><section class="panel"><div class="eyebrow">01 / Input</div><h2>Human capacity</h2><p class="small">Count people around one reference person. The reference is added automatically.</p><form id="form"><div id="inputs"></div><div class="input-row"><div><label for="aspect">Room aspect ratio</label><div class="small">Longer side / shorter side (1–5)</div></div><input id="aspect" type="number" min="1" max="5" step="0.01" required value="2.5" aria-label="Room length-to-width ratio"></div><p class="small" style="margin:6px 0">1 = square · 1.5 = 3:2 · 2 = 2:1</p><div class="count"><span>Total occupancy<br><span class="small">Includes 1 reference</span></span><strong id="total">16</strong></div><button id="calculate" class="full" disabled>Calculate spatial envelope</button></form><div class="presets"><button class="secondary" data-preset="2,4,6,3">Mixed</button><button class="secondary" data-preset="0,10,0,0">Personal</button><button class="secondary" data-preset="0,0,10,0">Social</button></div><div id="status" class="status" role="status" aria-live="polite">Loading Python engine…</div><p class="small">Intimate ring: up to 6. Other rings: up to 12 each. Counts are design scenarios, not demographic categories.</p></section><section class="panel"><div class="eyebrow">02 / Output</div><h2>Estimated spatial envelope</h2><div class="metrics"><div class="metric"><span>Best area found</span><strong id="area">—</strong><span>m² · geometric only</span></div><div class="metric"><span>Room dimensions</span><strong id="dimensions">—</strong><span>m × m</span></div><div class="metric"><span>Area / person</span><strong id="per">—</strong><span>m² / occupant</span></div></div><div class="drawing"><svg id="plan" viewBox="0 0 700 440" role="img" aria-label="Scaled top-view diagram of reference-centred occupants"><text x="350" y="220" text-anchor="middle" fill="#596e69" font-size="16">Calculate to view the layout</text></svg></div><div class="legend" id="legend"></div><div class="footline"><div id="comparison" class="small">Results appear after calculation.</div><button id="export" class="secondary" disabled>Export JSON</button></div></section></div><div class="bottom"><section class="panel"><div class="eyebrow">03 / Model assumptions</div><h2>What the estimate means</h2><div class="assumptions"><span>0.40 m centre spacing</span><span>0.25 m edge clearance</span><span>User-defined exact aspect ratio (1–5)</span><span>Rectangular envelope</span></div><p>Hall's four distances classify relationships to the reference, not universal personal-space requirements. The other people must also satisfy a fixed non-overlap rule. The public zone is unbounded in the theory; candidate radii in this prototype extend to 6.20 m.</p><p><strong>Not a building standard.</strong> Furniture, circulation, accessibility, occupancy codes and perceived comfort are intentionally excluded. Do not use this as a legal or construction minimum.</p></section><section class="panel"><div class="eyebrow">04 / Computational method</div><h2>From counts and ratio to geometry</h2><p>Python constructs a feasible ring layout, then searches rotated ring and greedy placements. Each rectangle is expanded to match the exact selected longer-to-shorter-side ratio. The smallest valid rectangle found is reported; it is not a proven global minimum. Identical inputs produce identical results.</p><details><summary>Research references & implementation</summary><p>Hall, E. T. (1966). <i>The Hidden Dimension.</i> Doubleday.<br>Sorokowska et al. (2017). Preferred interpersonal distances: A global comparison. <a href="https://doi.org/10.1177/0022022117698039">DOI</a>.</p><p>Numerical packing rules are explicit design assumptions, not experimentally validated findings. Computation runs in Python, using Pyodide on the published static website or local CPython via the supplied local server.</p></details></section></div><footer>PROXIMETRIC / Design · Technology · Society / Computational geometry prototype. No personal data is collected by the application.</footer></main>
-<script id="python-source" type="text/plain">"""PROXIMETRIC: deterministic reference-centred geometric packing prototype.
-No dependencies beyond Python's standard library. Distances in metres.
+
+.workspace{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr)}.matrix-wrap{overflow:auto;margin:12px 0;max-height:430px}.matrix{border-collapse:separate;border-spacing:3px;min-width:100%;table-layout:fixed}.matrix th{font-size:10px;color:var(--muted);font-weight:650;min-width:28px}.matrix td{text-align:center;min-width:28px;height:28px}.cell{width:100%;min-width:28px;padding:3px 2px;border:1px solid transparent;border-radius:4px;color:#203a37;font-size:10px;line-height:1.6}.cell:hover,.cell.selected{border-color:#203a37}.diag{background:#eef0ea;border-radius:3px;color:#a5ada6}.mirror{opacity:.6}.tools{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.tools button{padding:5px 8px;font-size:11px;color:#203a37;border-color:#d7ddd4}.tools button.active{outline:2px solid #203a37;outline-offset:1px}.input-row{padding:10px 0}.matrix-note{min-height:20px;font-size:12px;color:var(--muted)}.status{min-height:24px}.metrics{grid-template-columns:1fr 1.2fr 1fr}.metric strong{font-size:clamp(18px,2.5vw,28px)}.pair-list{max-height:215px;overflow:auto}.pair-list table{width:100%;border-collapse:collapse;font-size:12px}.pair-list td,.pair-list th{padding:6px;border-bottom:1px solid #eef0eb;text-align:left}.pair-list tbody tr{cursor:pointer}.pair-list tbody tr:hover{background:#f1f3ed}.check{display:flex;align-items:center;gap:6px;font-size:12px}.summaryline{font-size:12px;color:var(--muted);margin:8px 0}.spacerline{margin:14px 0;border:0;border-top:1px solid var(--line)}@media(max-width:850px){.workspace{grid-template-columns:1fr}} 
+</style></head><body><main><header><div class="brand"><span class="mark"></span>PROXIMETRIC</div><div class="tag">Research prototype / 03 · Pairwise</div></header><h1>Every relationship shapes space.</h1><p class="intro">Define the proxemic zone between every pair of occupants. The Python engine searches for a compact rectangular envelope that satisfies all specified distances and the selected room proportion.</p>
+<div class="workspace"><section class="panel"><div class="eyebrow">01 / Input</div><h2>Interpersonal distance matrix</h2><p class="small">No reference person. Select one zone for each pair. The matrix is symmetric.</p><form id="form"><div class="input-row"><div><label for="n">Number of occupants</label><div class="small">2–16 people</div></div><input id="n" type="number" min="2" max="16" step="1" required value="6"></div><div class="input-row"><div><label for="aspect">Room aspect ratio</label><div class="small">Longer side / shorter side (1–5)</div></div><input id="aspect" type="number" min="1" max="5" step="0.01" required value="2"></div></form>
+<div class="summaryline" id="count"></div><div class="small">Choose a zone, then click an upper-triangle cell to paint it.</div><div class="tools" id="palette"></div><div class="matrix-wrap"><table class="matrix" id="matrix" aria-label="Symmetric interpersonal zone matrix"></table></div><div class="matrix-note" id="cellnote"></div><div class="tools"><button class="secondary" id="fill">Apply selected zone to all pairs</button><button class="secondary" id="mixed">Paired groups</button></div><button id="calculate" class="full" disabled>Calculate spatial envelope</button><div id="status" class="status" role="status" aria-live="polite">Loading Python engine…</div><p class="small">Zones specify target distance intervals, not relationship labels. The intimate zone is limited by a 0.40 m minimum centre spacing.</p></section>
+<section class="panel"><div class="eyebrow">02 / Output</div><h2>Estimated spatial envelope</h2><div class="metrics"><div class="metric"><span>Best area found</span><strong id="area">—</strong><span>m² · geometric only</span></div><div class="metric"><span>Length × width</span><strong id="dimensions">—</strong><span>m × m</span></div><div class="metric"><span>Area / person</span><strong id="per">—</strong><span>m² / occupant</span></div></div><div class="drawing"><svg id="plan" viewBox="0 0 700 420" role="img" aria-label="Scaled pairwise layout"></svg></div><div class="legend" id="legend"></div><label class="check"><input type="checkbox" id="alllines" checked> Show all pairwise links</label><div class="footline"><div id="comparison" class="small">Results appear after calculation.</div><button id="export" class="secondary" disabled>Export JSON</button></div><hr class="spacerline"><h2>Pairwise verification</h2><p class="small">Select a row to highlight the measured relationship.</p><div class="pair-list" id="pairs"></div></section></div>
+<div class="bottom"><section class="panel"><div class="eyebrow">03 / Model assumptions</div><h2>What the estimate means</h2><div class="assumptions"><span>0.40 m body diameter</span><span>0.25 m centre-to-edge</span><span>Exact aspect ratio</span><span>Symmetric distance intervals</span></div><p>Hall’s zones describe interpersonal distances. This model treats selected intervals as geometric constraints; they are not validated comfort thresholds. Public distance has no upper bound. All people have the same assumed body diameter.</p><p><strong>Not a building standard.</strong> No furniture, circulation, accessibility or building-code requirements are included. The result is not a legal or usable room-area minimum.</p></section><section class="panel"><div class="eyebrow">04 / Computational method</div><h2>From relationships to geometry</h2><p>Python checks triangle contradictions, searches multiple initial configurations with pairwise distance projections, and attempts to shrink the exact-ratio envelope. Every returned pair is independently checked. A failed search is not proof of infeasibility. A feasible result is not a proven global minimum.</p><details><summary>Research references &amp; implementation</summary><p>Hall, E. T. (1966). <i>The Hidden Dimension.</i> Doubleday.<br>Sorokowska et al. (2017). Preferred interpersonal distances: A global comparison. <a href="https://doi.org/10.1177/0022022117698039">DOI</a>.</p><p>Python runs in a background browser worker via Pyodide, or using the supplied local CPython server. Numerical assumptions are not empirical results.</p></details></section></div><footer>PROXIMETRIC / Design · Technology · Society / Pairwise computational geometry prototype. No personal data collected by the application.</footer></main>
+<script id="python-source" type="text/plain">"""PROXIMETRIC 03: symmetric pairwise interval constraints, deterministic heuristic.
+All distances in metres. No third-party Python dependencies.
 """
-import math
-import json
-import random
+import math, random, json
 from itertools import combinations
 
-ZONES = ((0.0, .45), (.45, 1.20), (1.20, 3.70), (3.70, math.inf))
-NAMES = ('Intimate', 'Personal', 'Social', 'Public')
-LIMITS = (6, 12, 12, 12)
-SEPARATION = .40
-EDGE = .25
-DEFAULT_ASPECT = 2.5
-MIN_ASPECT = 1.0
-MAX_ASPECT = 5.0
-EPS = 1e-8
+NAMES=('Intimate','Personal','Social','Public')
+LOW=(.40,.45,1.20,3.70)
+HIGH=(.45,1.20,3.70,math.inf)
+EDGE=.25
+BODY=.40
+# Interior safety margin for the numerical search, not a Hall threshold.
+MARGIN=.0002
+TOL=1e-7
+MAX_N=16
 
-def validate(counts):
-    if not isinstance(counts, (tuple, list)) or len(counts) != 4:
-        raise ValueError('Enter four whole-number counts.')
-    if any(type(n) is not int or n < 0 for n in counts):
-        raise ValueError('Counts must be non-negative whole numbers.')
-    if counts[0] > 6:
-        raise ValueError('More than six people in the intimate ring cannot fit around one reference person with the assumed 0.40 m separation.')
-    if any(n > lim for n, lim in zip(counts, LIMITS)):
-        raise ValueError('This prototype supports up to 12 people in each outer zone.')
-    return tuple(counts)
-
-def validate_aspect(aspect):
-    if type(aspect) not in (int, float) or not MIN_ASPECT <= aspect <= MAX_ASPECT:
-        raise ValueError('Length-to-width ratio must be a number from 1 to 5.')
-    return float(aspect)
-
-def raw_rect(points):
-    xs = [p[0] for p in points]; ys = [p[1] for p in points]
-    return min(xs)-EDGE,min(ys)-EDGE,max(xs)+EDGE,max(ys)+EDGE
-
-def rect(points, aspect):
-    x0,y0,x1,y1=raw_rect(points)
-    w,h=x1-x0,y1-y0
-    # Expand only; longer side / shorter side must equal the requested ratio.
-    if w >= h:
-        W=max(w,aspect*h); H=W/aspect
-    else:
-        H=max(h,aspect*w); W=H/aspect
-    cx,cy=(x0+x1)/2,(y0+y1)/2
-    return cx-W/2,cy-H/2,cx+W/2,cy+H/2
-
-def area(b):
-    return (b[2]-b[0])*(b[3]-b[1])
-
-def fits(x,y,points):
-    return all((x-p[0])**2+(y-p[1])**2 >= (SEPARATION-EPS)**2 for p in points)
-
-def ring_baseline(counts, phases=(0,0,0,0)):
-    # Constructive feasible starting point for all supported inputs.
-    points=[(0.,0.,-1)]
-    for z,(n,r,phase) in enumerate(zip(counts,(.44,.88,1.55,3.71),phases)):
+def validate(matrix, aspect):
+    if not isinstance(matrix,list) or not 2<=len(matrix)<=MAX_N:
+        raise ValueError('Use 2 to 16 people.')
+    n=len(matrix)
+    if any(not isinstance(row,list) or len(row)!=n for row in matrix):
+        raise ValueError('Matrix must be square.')
+    for i in range(n):
         for j in range(n):
-            theta=phase+math.tau*j/n
-            points.append((r*math.cos(theta), r*math.sin(theta), z))
-    return points
+            v=matrix[i][j]
+            if i==j:
+                if v is not None: raise ValueError('Diagonal must be null.')
+            elif type(v) is not int or v not in range(4) or v!=matrix[j][i]:
+                raise ValueError('Every pair needs one symmetric zone (0–3).')
+    if type(aspect) not in (int,float) or not math.isfinite(aspect) or not 1<=aspect<=5:
+        raise ValueError('Aspect ratio must be between 1 and 5.')
+    return n,float(aspect)
 
-def rotated(points, a):
-    c,s=math.cos(a),math.sin(a)
-    return [(x*c-y*s,x*s+y*c,z) for x,y,z in points]
+def constraints(matrix):
+    return [(i,j,LOW[matrix[i][j]],HIGH[matrix[i][j]]) for i,j in combinations(range(len(matrix)),2)]
 
-def hull(points):
-    p=sorted(set((x,y) for x,y,_ in points))
-    if len(p)<2: return p
-    def cross(o,a,b):return (a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0])
-    lo=[]; hi=[]
-    for q in p:
-        while len(lo)>=2 and cross(lo[-2],lo[-1],q)<=0:lo.pop()
-        lo.append(q)
-    for q in reversed(p):
-        while len(hi)>=2 and cross(hi[-2],hi[-1],q)<=0:hi.pop()
-        hi.append(q)
-    return lo[:-1]+hi[:-1]
+def triangle_conflict(m):
+    # A certificate using true bounds; strict upper endpoints only strengthen it.
+    n=len(m)
+    for i,j in combinations(range(n),2):
+        lo=LOW[m[i][j]]
+        for k in range(n):
+            if k in (i,j):continue
+            h1,h2=HIGH[m[i][k]],HIGH[m[j][k]]
+            if math.isfinite(h1+h2) and lo>=h1+h2-TOL and lo>=h1+h2:
+                return [i+1,k+1,j+1]
+    return None
 
-def orient(points, aspect):
-    # Test hull-edge orientations and padded rectangular envelopes.
-    h=hull(points)
-    angles=[math.pi*i/36 for i in range(18)]
-    if len(h)>1:
-        angles += [-math.atan2(v[1]-u[1],v[0]-u[0]) for u,v in zip(h,h[1:]+h[:1])]
-    return min((rotated(points,a) for a in angles),key=lambda p:area(rect(p, aspect)))
+def valid(p,cs):
+    for i,j,lo,hi in cs:
+        d=math.hypot(p[i][0]-p[j][0],p[i][1]-p[j][1])
+        if d<lo-TOL or d>=hi: return False
+    return True
 
-def pool(z,phase):
-    radii=((.401,.42,.44),(.46,.60,.75,.90,1.05,1.19),
-           (1.21,1.45,1.75,2.10,2.50,3.0,3.45,3.69),
-           (3.71,3.95,4.25,4.65,5.10,5.60,6.20)) [z]
-    out=[]
-    for r in radii:
-        n=max(18, math.ceil(math.tau*r/.24))
-        for i in range(n):
-            a=phase+math.tau*i/n
-            out.append((r*math.cos(a),r*math.sin(a),z))
-    return out
+def envelope(p,aspect):
+    # Horizontal long side; rectangle has exact specified aspect and edge margin.
+    xs=[q[0] for q in p];ys=[q[1] for q in p]
+    w=max(xs)-min(xs)+2*EDGE;h=max(ys)-min(ys)+2*EDGE
+    w=max(w,aspect*h);h=w/aspect
+    cx=(max(xs)+min(xs))/2;cy=(max(ys)+min(ys))/2
+    return [cx-w/2,cy-h/2,cx+w/2,cy+h/2]
 
-def greedy(counts, rng, variant, aspect):
-    points=[(0.,0.,-1)]
-    for z,n in enumerate(counts):
-        if not n:continue
-        candidates=pool(z,rng.uniform(0,math.tau))
-        rng.shuffle(candidates)
-        for _ in range(n):
-            x0,y0,x1,y1=raw_rect(points)
-            def score(p):
-                x,y,_=p
-                w=max(x1,x+EDGE)-min(x0,x-EDGE)
-                h=max(y1,y+EDGE)-min(y0,y-EDGE)
-                # Different search biases yield a variety of compact rectangles.
-                return max(max(w,h),aspect*min(w,h))**2/aspect + variant*(w+h)**2 + .002*(x*x+y*y)
-            best=None; bestscore=math.inf
-            for p in candidates:
-                s=score(p)
-                if s<bestscore and fits(p[0],p[1],points):
-                    best,bestscore=p,s
-            if best is None:return None
-            points.append(best)
-    return orient(points, aspect)
+def area(b):return (b[2]-b[0])*(b[3]-b[1])
 
-def check(points, counts):
-    assert len(points)==1+sum(counts)
-    assert sum(z==-1 for x,y,z in points)==1
-    assert any(z==-1 and abs(x)<EPS and abs(y)<EPS for x,y,z in points)
-    for z,n in enumerate(counts):
-        assert sum(p[2]==z for p in points)==n
-    for x,y,z in points:
-        if z>=0:
-            r=math.hypot(x,y); lo,hi=ZONES[z]
-            assert lo-EPS<=r<hi+EPS
-    for p,q in combinations(points,2):
-        assert math.hypot(p[0]-q[0],p[1]-q[1])>=SEPARATION-EPS
+def orient(p,a):
+    best=None;ba=math.inf
+    for k in range(36):
+        t=math.pi*k/36;c=math.cos(t);s=math.sin(t)
+        q=[[x*c-y*s,x*s+y*c] for x,y in p];b=envelope(q,a);v=area(b)
+        if v<ba: best,ba=q,v
+    return best,ba
 
-def solve(counts, aspect=DEFAULT_ASPECT):
-    counts=validate(counts)
-    aspect=validate_aspect(aspect)
-    rng=random.Random(2406)
-    base=orient(ring_baseline(counts), aspect); check(base,counts)
-    best=base; evaluated=1
-    if sum(counts):
-        for i in range(12):
-            p=orient(ring_baseline(counts,[rng.uniform(0,math.tau) for _ in range(4)]), aspect)
-            check(p,counts);evaluated+=1
-            if area(rect(p, aspect))<area(rect(best, aspect)):best=p
-        for i in range(10):
-            p=greedy(counts,rng,(0.,.025,.10)[i%3],aspect)
-            if p is None:continue
-            check(p,counts);evaluated+=1
-            if area(rect(p, aspect))<area(rect(best, aspect)):best=p
-    check(best,counts)
-    b=rect(best, aspect);w=b[2]-b[0];h=b[3]-b[1];n=len(best)
-    return {'counts':list(counts),'occupancy':n,'area':w*h,'width':w,'length':h,
-            'area_per_person':w*h/n,'baseline_area':area(rect(base, aspect)),
-            'candidates':evaluated,'bounds':list(b),
-            'points':[{'x':x,'y':y,'zone':z} for x,y,z in best],
-            'separation':SEPARATION,'edge':EDGE,'target_aspect':aspect,'actual_aspect':max(w,h)/min(w,h),'algorithm':'deterministic ring + greedy search'}
+def project(p,cs,rng,sweeps,box=None):
+    """Alternating pair-distance projections, optionally inside fixed box.
+    Search uses slightly interior intervals; returned layouts checked separately.
+    """
+    p=[list(q) for q in p];order=list(cs)
+    if box:
+        hx,hy=box
+        def clamp(q):q[0]=max(-hx,min(hx,q[0]));q[1]=max(-hy,min(hy,q[1]))
+        for q in p:clamp(q)
+    for step in range(sweeps):
+        rng.shuffle(order)
+        for i,j,lo,hi in order:
+            a,b=p[i],p[j];dx=b[0]-a[0];dy=b[1]-a[1];d=math.hypot(dx,dy)
+            low=lo+MARGIN;high=hi-MARGIN
+            if low<=d<=high:continue
+            if d<1e-12:
+                t=rng.random()*math.tau;dx,dy,d=math.cos(t),math.sin(t),1.;target=low;delta=target/2
+            else:
+                target=low if d<low else high;delta=(target-d)/(2*d)
+            a[0]-=delta*dx;a[1]-=delta*dy;b[0]+=delta*dx;b[1]+=delta*dy
+            if box:clamp(a);clamp(b)
+        if step%5==0 and valid(p,cs):return p
+    return p if valid(p,cs) else None
 
-def solve_json(counts_json):
-    data=json.loads(counts_json)
-    return json.dumps(solve(data['counts'],data['aspect']) if isinstance(data,dict) else solve(data),allow_nan=False)
+def initial(n,cs,rng,k):
+    avg=sum((lo+hi)/2 if math.isfinite(hi) else lo+.3 for _,_,lo,hi in cs)/len(cs)
+    if k%3==0:
+        radius=max(.3,avg*n/(2*math.pi));labels=list(range(n));rng.shuffle(labels)
+        return [[radius*math.cos(math.tau*j/n),radius*math.sin(math.tau*j/n)] for j in labels]
+    if k%3==1:
+        return [[rng.uniform(-avg,avg),rng.uniform(-avg,avg)] for _ in range(n)]
+    # Build a distance-aware initial chain by placing each new person on sampled points.
+    p=[[0.,0.]];bounds={(i,j):(lo,hi) for i,j,lo,hi in cs}
+    for j in range(1,n):
+        def penalty(q):
+            v=0.
+            for i,r in enumerate(p):
+                lo,hi=bounds[i,j];d=math.hypot(q[0]-r[0],q[1]-r[1]);v+=max(lo-d,0,d-hi)**2
+            return v
+        cand=[]
+        for _ in range(90):
+            i=rng.randrange(j);lo,hi=bounds[i,j];r=rng.uniform(lo,hi if math.isfinite(hi) else lo+2);t=rng.random()*math.tau
+            cand.append([p[i][0]+r*math.cos(t),p[i][1]+r*math.sin(t)])
+        p.append(min(cand,key=penalty))
+    return p
 
-if __name__=='__main__':
-    import sys
-    import argparse
-    parser=argparse.ArgumentParser()
-    parser.add_argument('counts',nargs='*',type=int)
-    parser.add_argument('--aspect',type=float,default=DEFAULT_ASPECT)
-    args=parser.parse_args()
-    print(json.dumps(solve(args.counts or [2,4,6,3],args.aspect),indent=2))
+def solve(matrix,aspect=2):
+    n,a=validate(matrix,aspect);cs=constraints(matrix);rng=random.Random(7331)
+    common={'matrix':matrix,'occupancy':n,'target_aspect':a,'separation':BODY,'edge':EDGE,'pair_count':len(cs)}
+    conflict=triangle_conflict(matrix)
+    if conflict:
+        return dict(common,status='infeasible',message=f'Triangle contradiction: P{conflict[0]}–P{conflict[1]}–P{conflict[2]}. The two shorter upper bounds cannot reach the third lower bound.',certificate=conflict)
+    best=None;bestarea=math.inf;feasible=0;attempts=0;baseline=None
+    for k in range(24):
+        attempts+=1;p=project(initial(n,cs,rng,k),cs,rng,420)
+        if p is None:continue
+        feasible+=1;p,v=orient(p,a)
+        if baseline is None:baseline=v
+        if v<bestarea:best,bestarea=p,v
+    if best is None:
+        return dict(common,status='not_found',message='No valid layout found within the search budget. This does not prove infeasibility. Review the pairwise zones.',attempts=attempts)
+    # Tighten the room by repeated bounded projections; keep every validated improvement.
+    for factor in (.88,.94,.97,.985):
+        failures=0
+        for _ in range(12):
+            b=envelope(best,a);cx=(b[0]+b[2])/2;cy=(b[1]+b[3])/2
+            w=(b[2]-b[0])*factor;h=w/a
+            if min(w,h)<=2*EDGE:break
+            p=[[ (x-cx)*factor,(y-cy)*factor] for x,y in best]
+            attempts+=1;q=project(p,cs,rng,360,(w/2-EDGE,h/2-EDGE))
+            if q is None:
+                failures+=1
+                if failures>=3:break
+                continue
+            feasible+=1;q,v=orient(q,a)
+            if v<bestarea-1e-9:best,bestarea=q,v;failures=0
+            else:break
+    b=envelope(best,a);w=b[2]-b[0];h=b[3]-b[1]
+    if not valid(best,cs):raise RuntimeError('Internal geometry validation failed.')
+    if any(not (b[0]+EDGE-TOL<=x<=b[2]-EDGE+TOL and b[1]+EDGE-TOL<=y<=b[3]-EDGE+TOL) for x,y in best):raise RuntimeError('Envelope validation failed.')
+    pairs=[{'i':i+1,'j':j+1,'zone':matrix[i][j],'distance':math.hypot(best[i][0]-best[j][0],best[i][1]-best[j][1])} for i,j,_,_ in cs]
+    return dict(common,status='ok',area=w*h,width=h,length=w,area_per_person=w*h/n,bounds=b,points=[{'id':i+1,'x':p[0],'y':p[1]} for i,p in enumerate(best)],pairs=pairs,baseline_area=baseline,attempts=attempts,feasible_candidates=feasible,actual_aspect=w/h)
+
+def solve_json(payload):
+    d=json.loads(payload);return json.dumps(solve(d['matrix'],d['aspect']),allow_nan=False)
 </script>
 <script>
-const zones=[['Intimate','0–<0.45 m','#e9a9b0',6],['Personal','0.45–<1.20 m','#f0df9c',12],['Social','1.20–<3.70 m','#bdd8b6',12],['Public','≥3.70 m','#b7d5e9',12]], defaults=[2,4,6,3];
-const $=id=>document.getElementById(id), local=new URLSearchParams(location.search).get('local')==='1';let engine=null, result=null, busy=false;
-$('inputs').innerHTML=zones.map((z,i)=>`<div class="input-row"><div><label for="z${i}"><span class="swatch" style="background:${z[2]}"></span>${z[0]}</label><div class="small">${z[1].replaceAll('<','&lt;')}</div></div><input id="z${i}" type="number" min="0" max="${z[3]}" step="1" required value="${defaults[i]}" aria-label="${z[0]} zone count"></div>`).join('');
-$('legend').innerHTML=zones.map(z=>`<span><i class="swatch" style="background:${z[2]}"></i>${z[0]}</span>`).join('')+'<span><i class="swatch" style="background:#203a37"></i>Reference</span>';
-function counts(){return zones.map((_,i)=>Number($('z'+i).value))}function update(){ $('total').textContent=1+counts().reduce((a,b)=>a+(Number.isFinite(b)?b:0),0); if(result){$('export').disabled=true;$('status').textContent='Inputs changed. Calculate to refresh the displayed result.';}}
-$('form').addEventListener('input',update);document.querySelectorAll('[data-preset]').forEach(b=>b.onclick=()=>{if(busy)return;b.dataset.preset.split(',').forEach((v,i)=>$('z'+i).value=v);update();if(engine)calculate();});
-function fmt(n){return n.toFixed(2)}
-function draw(r){const [x0,y0,x1,y1]=r.bounds, w=r.width,h=r.length,s=Math.min(590/w,340/h), l=(700-w*s)/2,t=(440-h*s)/2, X=x=>l+(x-x0)*s,Y=y=>t+(y-y0)*s;const ox=X(0),oy=Y(0);let svg=`<defs><clipPath id="room"><rect x="${l}" y="${t}" width="${w*s}" height="${h*s}"/></clipPath><pattern id="grid" width="${s*.5}" height="${s*.5}" patternUnits="userSpaceOnUse"><path d="M ${s*.5} 0 H 0 V ${s*.5}" fill="none" stroke="#637b6e" opacity=".13"/></pattern></defs><rect x="${l}" y="${t}" width="${w*s}" height="${h*s}" fill="${zones[3][2]}"/><g clip-path="url(#room)">`;
-[3.7,1.2,.45].forEach((v,i)=>svg+=`<circle cx="${ox}" cy="${oy}" r="${v*s}" fill="${zones[2-i][2]}" stroke="#fff" stroke-width="1.4"/>`);svg+=`<rect x="${l}" y="${t}" width="${w*s}" height="${h*s}" fill="url(#grid)"/><g stroke="#263f3a" stroke-width=".65" opacity=".42" stroke-dasharray="3 4">`;r.points.filter(p=>p.zone>=0).forEach(p=>svg+=`<line x1="${ox}" y1="${oy}" x2="${X(p.x)}" y2="${Y(p.y)}"/>`);svg+='</g>';r.points.forEach((p,i)=>{const px=X(p.x),py=Y(p.y),ref=p.zone===-1;svg+=`<circle cx="${px}" cy="${py}" r="${.2*s}" fill="${ref?'#203a37':'#ffffff'}" fill-opacity="${ref?1:.8}" stroke="#203a37" stroke-width="1.2"><title>${ref?'Reference':zones[p.zone][0]+' · '+fmt(Math.hypot(p.x,p.y))+' m'}</title></circle><circle cx="${px}" cy="${py}" r="${Math.min(3.5,.05*s)}" fill="${ref?'#fff':'#203a37'}"/>`;});svg+=`</g><rect x="${l}" y="${t}" width="${w*s}" height="${h*s}" fill="none" stroke="#203a37" stroke-width="2"/><path d="M${l} ${t-12}H${l+w*s} M${l} ${t-17}v10 M${l+w*s} ${t-17}v10 M${l-12} ${t}V${t+h*s} M${l-17} ${t}h10 M${l-17} ${t+h*s}h10" stroke="#203a37" fill="none"/><text x="350" y="${t-19}" fill="#203a37" text-anchor="middle" font-size="12">${fmt(w)} m</text><text x="${l-22}" y="220" fill="#203a37" text-anchor="middle" font-size="12" transform="rotate(-90 ${l-22} 220)">${fmt(h)} m</text><text x="350" y="424" fill="#596e69" text-anchor="middle" font-size="11">Scaled top view · centre positions · 0.40 m body circles</text>`;$('plan').innerHTML=svg;}
-function render(r){result=r;$('area').textContent=fmt(r.area);$('dimensions').textContent=fmt(r.width)+' × '+fmt(r.length);$('per').textContent=fmt(r.area_per_person);$('comparison').textContent=`${r.candidates} feasible candidates · ratio ${fmt(r.actual_aspect)}:1 · evenly spaced ring baseline ${fmt(r.baseline_area)} m²`;draw(r);$('export').disabled=false;}
-async function calculate(){if(!engine||busy||!$('form').reportValidity())return;busy=true;$('calculate').disabled=true;$('export').disabled=true;document.querySelectorAll('input').forEach(i=>i.disabled=true);$('status').className='status';$('status').textContent='Python is searching feasible placements…';try{await new Promise(r=>setTimeout(r,30));const r=await engine({counts:counts(),aspect:Number($('aspect').value)});render(r);$('status').textContent='Calculation complete. All geometric constraints checked.';}catch(e){$('status').className='status error';$('status').textContent=String(e.message||e); }finally{busy=false;$('calculate').disabled=false;document.querySelectorAll('input').forEach(i=>i.disabled=false);}}
-$('form').onsubmit=e=>{e.preventDefault();calculate()};$('export').onclick=()=>{if(!result)return;const u=URL.createObjectURL(new Blob([JSON.stringify(result,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=u;a.download='proximetric-result.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);};
-async function init(){try{if(local){engine=async c=>{const r=await fetch('/api/solve',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(c)});const x=await r.json();if(!r.ok)throw Error(x.error);return x;};}else{const script=document.createElement('script');script.src='https://cdn.jsdelivr.net/pyodide/v0.29.3/full/pyodide.js';await new Promise((ok,no)=>{script.onload=ok;script.onerror=()=>no(Error('Could not load Python runtime. Check your internet connection or use the local server.'));document.head.append(script);});const py=await loadPyodide({indexURL:'https://cdn.jsdelivr.net/pyodide/v0.29.3/full/'});py.globals.set('model_source',$('python-source').textContent);py.runPython("model_ns = {'__name__': 'proximetric_model'}\nexec(model_source, model_ns)");engine=async c=>{py.globals.set('counts_json',JSON.stringify(c));return JSON.parse(py.runPython("model_ns['solve_json'](counts_json)"));};}$('calculate').disabled=false;await calculate();}catch(e){$('status').className='status error';$('status').textContent=String(e.message||e);}}
-init();</script></body></html>
+const $=id=>document.getElementById(id), zones=[['Intimate','0.40–<0.45 m','#e9a9b0','I'],['Personal','0.45–<1.20 m','#f0df9c','P'],['Social','1.20–<3.70 m','#bdd8b6','S'],['Public','≥3.70 m','#b7d5e9','U']];
+let matrix=[],selected=1,focus=null,result=null,busy=false,engine=null;
+const local=new URLSearchParams(location.search).get('local')==='1',fmt=x=>x.toFixed(2);
+function setN(n,preset=false){const old=matrix;matrix=Array.from({length:n},(_,i)=>Array.from({length:n},(_,j)=>i===j?null:preset?(Math.floor(i/2)===Math.floor(j/2)?1:2):(old[i]?.[j]??1)));focus=null;renderMatrix();invalidate();}
+function renderMatrix(){let n=matrix.length;let h='<thead><tr><th></th>'+matrix.map((_,i)=>`<th>P${i+1}</th>`).join('')+'</tr></thead><tbody>';for(let i=0;i<n;i++){h+=`<tr><th>P${i+1}</th>`;for(let j=0;j<n;j++){let z=matrix[i][j];if(i===j)h+='<td class="diag">·</td>';else if(i>j)h+=`<td class="mirror" style="background:${zones[z][2]};border-radius:4px;font-size:10px">${zones[z][3]}</td>`;else h+=`<td><button class="cell${focus&&focus[0]===i&&focus[1]===j?' selected':''}" data-i="${i}" data-j="${j}" style="background:${zones[z][2]}" title="P${i+1}–P${j+1}: ${zones[z][0]}" aria-label="P${i+1} to P${j+1}, ${zones[z][0]}">${zones[z][3]}</button></td>`;}h+='</tr>';} $('matrix').innerHTML=h+'</tbody>';$('count').textContent=`${n} occupants · ${n*(n-1)/2} unique pairs · no reference`;document.querySelectorAll('.cell').forEach(b=>b.onclick=()=>{if(busy)return;let i=+b.dataset.i,j=+b.dataset.j;matrix[i][j]=matrix[j][i]=selected;focus=[i,j];renderMatrix();$('cellnote').textContent=`P${i+1}–P${j+1}: ${zones[selected][0]}`;invalidate();});}
+function palette(){ $('palette').innerHTML=zones.map((z,i)=>`<button class="${i===selected?'active':''}" style="background:${z[2]}" data-z="${i}" aria-pressed="${i===selected}" title="${z[1].replaceAll('<','&lt;')}">${z[0]}</button>`).join('');document.querySelectorAll('[data-z]').forEach(b=>b.onclick=()=>{if(busy)return;selected=+b.dataset.z;palette();});}
+function clearResult(message){result=null;['area','dimensions','per'].forEach(id=>$(id).textContent='—');$('plan').innerHTML=`<text x="350" y="210" fill="#596e69" text-anchor="middle" font-size="14">${message}</text>`;$('pairs').innerHTML='';$('comparison').textContent='No current verified result.';$('export').disabled=true;}
+function invalidate(){clearResult('Calculate to view the updated layout');$('status').className='status';$('status').textContent=engine?'Inputs changed. Calculate to refresh.':'Loading Python engine…';}
+$('n').onchange=()=>{if($('n').checkValidity())setN(+$('n').value);else invalidate();};$('aspect').oninput=invalidate;$('fill').onclick=()=>{if(busy)return;for(let i=0;i<matrix.length;i++)for(let j=i+1;j<matrix.length;j++)matrix[i][j]=matrix[j][i]=selected;renderMatrix();invalidate();};$('mixed').onclick=()=>{if(!busy&&$('n').checkValidity())setN(+$('n').value,true);};$('legend').innerHTML=zones.map(z=>`<span><i class="swatch" style="background:${z[2]}"></i>${z[0]}</span>`).join('');
+function draw(r){const [x0,y0,x1,y1]=r.bounds,w=r.length,h=r.width,s=Math.min(590/w,310/h),l=(700-w*s)/2,t=(400-h*s)/2,X=x=>l+(x-x0)*s,Y=y=>t+(y-y0)*s;let svg=`<rect x="${l}" y="${t}" width="${w*s}" height="${h*s}" fill="#f0f2ec" stroke="#203a37" stroke-width="2"/>`;for(const p of r.pairs){const a=r.points[p.i-1],b=r.points[p.j-1],on=focus&&focus[0]===p.i-1&&focus[1]===p.j-1;if(!$('alllines').checked&&!on)continue;svg+=`<line x1="${X(a.x)}" y1="${Y(a.y)}" x2="${X(b.x)}" y2="${Y(b.y)}" stroke="${zones[p.zone][2]}" stroke-width="${on?5:2.5}" opacity="${on?1:.78}"><title>P${p.i}–P${p.j}: ${p.distance.toFixed(3)} m</title></line>`;}for(const p of r.points){let on=focus&&(focus[0]===p.id-1||focus[1]===p.id-1);svg+=`<circle cx="${X(p.x)}" cy="${Y(p.y)}" r="${.2*s}" fill="${on?'#203a37':'#fff'}" stroke="#203a37" stroke-width="1.2"/><text x="${X(p.x)}" y="${Y(p.y)+3}" text-anchor="middle" font-size="${Math.min(13,.26*s)}" fill="${on?'white':'#203a37'}">${p.id}</text>`;}svg+=`<path d="M${l} ${t-12}H${l+w*s} M${l} ${t-17}v10 M${l+w*s} ${t-17}v10 M${l-12} ${t}V${t+h*s} M${l-17} ${t}h10 M${l-17} ${t+h*s}h10" stroke="#203a37" fill="none"/><text x="350" y="${t-19}" text-anchor="middle" font-size="12" fill="#203a37">${fmt(w)} m</text><text x="${l-22}" y="200" transform="rotate(-90 ${l-22} 200)" text-anchor="middle" font-size="12" fill="#203a37">${fmt(h)} m</text><text x="350" y="413" text-anchor="middle" font-size="11" fill="#596e69">Scaled top view · circles Ø 0.40 m · coloured links = target intervals</text>`;$('plan').innerHTML=svg;}
+$('alllines').onchange=()=>{if(result)draw(result);};
+function render(r){if(r.status!=='ok'){clearResult('No verified layout');$('status').className='status error';$('status').textContent=r.message;return;}result=r;$('area').textContent=fmt(r.area);$('dimensions').textContent=fmt(r.length)+' × '+fmt(r.width);$('per').textContent=fmt(r.area_per_person);$('comparison').textContent=`${r.pair_count}/${r.pair_count} constraints verified · ${r.feasible_candidates} feasible candidates · ${fmt(r.actual_aspect)}:1`;$('status').textContent='Calculation complete. All pairwise constraints checked.';$('export').disabled=false;draw(r);$('pairs').innerHTML='<table><thead><tr><th>Pair</th><th>Zone</th><th>Distance (m)</th></tr></thead><tbody>'+r.pairs.map(p=>`<tr data-pair="${p.i-1},${p.j-1}"><td>P${p.i}–P${p.j}</td><td><i class="swatch" style="background:${zones[p.zone][2]}"></i>${zones[p.zone][0]}</td><td>${p.distance.toFixed(4)}</td></tr>`).join('')+'</tbody></table>';document.querySelectorAll('[data-pair]').forEach(t=>t.onclick=()=>{focus=t.dataset.pair.split(',').map(Number);draw(r);});}
+async function calculate(){if(!engine||busy||!$('form').reportValidity())return;if(+$('n').value!==matrix.length)setN(+$('n').value);busy=true;clearResult('Searching for a verified layout…');$('status').className='status';$('status').textContent='Python is checking all pairwise relationships…';document.querySelectorAll('button,input').forEach(x=>x.disabled=true);try{let r=await engine({matrix,aspect:+$('aspect').value});render(r);}catch(e){$('status').className='status error';$('status').textContent=String(e.message||e);}finally{busy=false;document.querySelectorAll('button,input').forEach(x=>x.disabled=false);$('export').disabled=!result;}}
+$('calculate').onclick=calculate;$('form').onsubmit=e=>{e.preventDefault();calculate();};$('export').onclick=()=>{if(!result)return;const u=URL.createObjectURL(new Blob([JSON.stringify(result,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=u;a.download='proximetric-pairwise-result.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);};
+async function init(){try{if(local){engine=async data=>{const r=await fetch('/api/solve',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});const x=await r.json();if(!r.ok)throw Error(x.error);return x;};}else{const workerCode=`let py; self.onmessage=async e=>{try{if(e.data.source){importScripts('https://cdn.jsdelivr.net/pyodide/v0.29.3/full/pyodide.js');py=await loadPyodide({indexURL:'https://cdn.jsdelivr.net/pyodide/v0.29.3/full/'});py.globals.set('model_source',e.data.source);py.runPython("model_ns = {'__name__': 'proximetric_model'}; exec(model_source, model_ns)");self.postMessage({ready:true});}else{py.globals.set('payload',JSON.stringify(e.data));self.postMessage({result:JSON.parse(py.runPython("model_ns['solve_json'](payload)"))});}}catch(err){self.postMessage({error:String(err)});}}`;const url=URL.createObjectURL(new Blob([workerCode],{type:'application/javascript'}));const worker=new Worker(url);URL.revokeObjectURL(url);function request(data){return new Promise((resolve,reject)=>{worker.onmessage=e=>e.data.error?reject(Error(e.data.error)):resolve(e.data);worker.onerror=e=>reject(Error(e.message||'Python worker failed'));worker.postMessage(data);});}await request({source:$('python-source').textContent});engine=async data=>(await request(data)).result;}$('calculate').disabled=false;await calculate();}catch(e){$('status').className='status error';$('status').textContent=String(e.message||e);}}
+palette();setN(6,true);init();
+</script></body></html>

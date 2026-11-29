@@ -1,11 +1,14 @@
-test_custom_aspects (test_model.TestModel.test_custom_aspects) ... ok
-test_empty (test_model.TestModel.test_empty) ... ok
-test_geometry (test_model.TestModel.test_geometry) ... ok
-test_invalid (test_model.TestModel.test_invalid) ... ok
-test_invalid_aspects (test_model.TestModel.test_invalid_aspects) ... ok
-test_reproducible (test_model.TestModel.test_reproducible) ... ok
+test_all_social_and_public (test_model.TestModel.test_all_social_and_public) ... ok
+test_bad_inputs (test_model.TestModel.test_bad_inputs) ... ok
+test_mixed (test_model.TestModel.test_mixed) ... ok
+test_reproducibility_and_json (test_model.TestModel.test_reproducibility_and_json) ... ok
+test_search_failure (test_model.TestModel.test_search_failure) ... ok
+test_triangle_contradiction (test_model.TestModel.test_triangle_contradiction) ... ok
+test_two_people_all_zones_ratios (test_model.TestModel.test_two_people_all_zones_ratios) ... ok
 
 ----------------------------------------------------------------------
-Ran 6 tests in 2.002s
+Ran 7 tests in 2.467s
 
 OK
+
+Browser smoke test: passed via in-memory CPython bridge (initial layout, ratio 3, triangle contradiction, recovery, JSON export, 390px viewport). Direct navigation blocked; hosted Pyodide not tested.
