@@ -1,3 +1,9 @@
+test_conflict (test_app.AppTests.test_conflict) ... ok
+test_invalid (test_app.AppTests.test_invalid) ... ok
+test_no_source_routes (test_app.AppTests.test_no_source_routes) ... ok
+test_page (test_app.AppTests.test_page) ... ok
+test_theory_section (test_app.AppTests.test_theory_section) ... ok
+test_valid_result (test_app.AppTests.test_valid_result) ... ok
 test_all_social_and_public (test_model.TestModel.test_all_social_and_public) ... ok
 test_bad_inputs (test_model.TestModel.test_bad_inputs) ... ok
 test_mixed (test_model.TestModel.test_mixed) ... ok
@@ -7,8 +13,6 @@ test_triangle_contradiction (test_model.TestModel.test_triangle_contradiction) .
 test_two_people_all_zones_ratios (test_model.TestModel.test_two_people_all_zones_ratios) ... ok
 
 ----------------------------------------------------------------------
-Ran 7 tests in 2.467s
+Ran 13 tests in 3.003s
 
 OK
-
-Browser smoke test: passed via in-memory CPython bridge (initial layout, ratio 3, triangle contradiction, recovery, JSON export, 390px viewport). Direct navigation blocked; hosted Pyodide not tested.
